@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Flight Management System (CRUD)</h3>
+
+<!-- CREATE FLIGHT FORM -->
+<div class="card shadow-sm mb-4">
+    <div class="card-header bg-success text-white">
+        <h6 class="mb-0">+ Add New Flight</h6>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('create_flight') }}" class="row g-3">
+            <div class="col-md-2">
+                <label class="form-label">Flight ID</label>
+                <input type="number" name="flight_id" class="form-control" required placeholder="e.g., 106">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Flight Number</label>
+                <input type="text" name="flight_number" class="form-control" required placeholder="e.g., BG106">
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Departure Airport</label>
+                <select name="departure_airport_id" class="form-select" required>
+                    {% for ap in airports %}
+                        <option value="{{ ap.airport_id }}">{{ ap.airport_code }} - {{ ap.airport_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="form-label">Arrival Airport</label>
+                <select name="arrival_airport_id" class="form-select" required>
+                    {% for ap in airports %}
+                        <option value="{{ ap.airport_id }}" {% if loop.index == 2 %}selected{% endif %}>
+                            {{ ap.airport_code }} - {{ ap.airport_name }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Aircraft</label>
+                <select name="aircraft_id" class="form-select" required>
+                    {% for ac in aircrafts %}
+                        <option value="{{ ac.aircraft_id }}">{{ ac.model }} ({{ ac.seating_capacity }} seats)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Departure Time</label>
+                <input type="datetime-local" name="departure_time" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Arrival Time</label>
+                <input type="datetime-local" name="arrival_time" class="form-control" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Flight Status</label>
+                <select name="flight_status" class="form-select">
+                    <option value="Scheduled">Scheduled</option>
+                    <option value="Delayed">Delayed</option>
+                    <option value="Cancelled">Cancelled</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-success">Add Flight</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- READ ALL FLIGHTS TABLE -->
+<div class="card shadow-sm">
+    <div class="card-header bg-dark text-white">
+        <h6 class="mb-0">All Scheduled Flights</h6>
+    </div>
+    <div class="card-body table-responsive">
+        <table class="table table-bordered table-hover align-middle">
+            <thead class="table-secondary">
+                <tr>
+                    <th>ID</th>
+                    <th>Flight No</th>
+                    <th>Route</th>
+                    <th>Aircraft</th>
+                    <th>Departure</th>
+                    <th>Arrival</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for f in flights %}
+                <tr>
+                    <td>{{ f.flight_id }}</td>
+                    <td><strong>{{ f.flight_number }}</strong></td>
+                    <td>{{ f.dep_code }} ({{ f.dep_city }}) &rarr; {{ f.arr_code }} ({{ f.arr_city }})</td>
+                    <td>{{ f.aircraft_model }}</td>
+                    <td>{{ f.departure_time }}</td>
+                    <td>{{ f.arrival_time }}</td>
+                    <td>
+                        <span class="badge bg-{% if f.flight_status == 'Scheduled' %}primary{% elif f.flight_status == 'Delayed' %}warning text-dark{% elif f.flight_status == 'Completed' %}success{% else %}danger{% endif %}">
+                            {{ f.flight_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <a href="{{ url_for('edit_flight', flight_id=f.flight_id) }}" class="btn btn-sm btn-warning">Edit</a>
+                        <form method="POST" action="{{ url_for('delete_flight', flight_id=f.flight_id) }}" class="d-inline" onsubmit="return confirm('Are you sure you want to delete Flight {{ f.flight_number }}?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
